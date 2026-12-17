@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compo SGFC</title>
+<link rel="icon" href="img/logo-sgfc.png">
+<link rel="apple-touch-icon" href="img/logo-sgfc.png">
+<link rel="stylesheet" href="css/app.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="js/config.js"></script>
+<script src="js/backend.js"></script>
+</head>
+<body>
+<div id="gate" hidden></div>
+<div id="app" hidden>
+<header class="top">
+  <img id="club-logo" alt="Logo du club" src="">
+  <div><h1>Composition d'équipe</h1><small id="club-sub"></small></div>
+  <span class="pill" id="sync">Connexion…</span>
+  <div class="acct" id="acct"></div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <a href="#convoc" data-v="convoc">Convocation</a>
+  <a href="#compo" data-v="compo">Composition</a>
+  <a href="#cpa" data-v="cpa">Coups de pied arrêtés</a>
+  <a href="#compos" data-v="compos">Matchs</a>
+  <a href="#bilan" data-v="bilan">Bilan</a>
+  <a href="#apres" data-v="apres">Après-match</a>
+  <a href="#saison" data-v="saison">Saison</a>
+  <a href="#effectif" data-v="effectif">Effectif</a>
+  <a href="#club" data-v="club">Club</a>
+  <a href="#plateforme" data-v="plateforme" id="tab-plat" hidden>Plateforme</a>
+</nav>
+
+<section class="view" id="v-convoc" hidden>
+  <div class="ro"></div>
+  <div class="cvwrap">
+    <div class="side">
+      <div class="box">
+        <h3>Match</h3>
+        <div class="form">
+          <label class="f">Adversaire<input data-bind="adv" placeholder="Nom du club adverse" autocomplete="off"></label>
+          <label class="f">Date<input data-bind="date" type="date"></label>
+          <label class="f">Lieu<select data-bind="lieu"><option value="dom">Domicile</option><option value="ext">Extérieur</option></select></label>
+          <label class="f">Compétition<select data-bind="comp"><option value="champ">Championnat</option><option value="coupe">Coupe</option><option value="amical">Amical</option></select></label>
+          <label class="f">Coup d'envoi<input data-bind="rdv.hm" type="time"></label>
+          <label class="f">Heure de rendez-vous<input data-bind="rdv.hr" type="time"></label>
+          <label class="f">Transport<select data-bind="rdv.tr"></select></label>
+        </div>
+        <label class="f" style="margin-top:10px">Lieu de rendez-vous<input data-bind="rdv.lieu" placeholder="Stade, vestiaires, parking…"></label>
+        <label class="f" style="margin-top:10px">Message aux joueurs<textarea data-bind="rdv.msg" placeholder="Tenue, consignes d'avant-match…"></textarea></label>
+        <div class="row" style="margin-top:12px">
+          <button class="btn pri" data-save>Enregistrer</button>
+          <button class="btn navy" id="cv-copy">Copier le message</button>
+          <button class="btn navy" id="cv-pdf" hidden>Convocation PDF</button>
+        </div>
+        <div class="dinfo"></div>
+      </div>
+    </div>
+    <div class="box">
+      <div style="display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div><h3 style="margin:0;font-size:19px" id="cv-h">Groupe convoqué</h3><span class="count" id="cv-n">0</span> <span class="note" id="cv-max"></span> <span class="note" id="cv-r2"></span></div>
+        <div class="row"><button class="btn sm" id="cv-all">Tous les disponibles</button><button class="btn sm" id="cv-none">Vider</button><a class="btn sm navy" href="#compo" style="display:inline-flex;align-items:center;text-decoration:none">Composer l'équipe</a></div>
+      </div>
+      <p class="note" style="margin:8px 0 0" id="cv-help"></p>
+      <div id="cv-list" class="cvg"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-compo">
+  <div class="ro"></div>
+  <div class="sys" id="sys" role="group" aria-label="Système de jeu"></div>
+  <div class="work">
+    <div class="pitchcol">
+      <div class="ptools">
+        <div class="seg" id="phase" role="group" aria-label="Phase de jeu"><button data-ph="off">Avec ballon</button><button data-ph="def">Sans ballon</button></div>
+        <div class="seg" id="tool" role="group" aria-label="Outil"><button data-t="move">Joueurs</button><button data-t="run">Course</button><button data-t="pass">Passe</button></div>
+      </div>
+      <div class="pitch" id="pitch">
+        <svg viewBox="0 0 68 100" aria-hidden="true" fill="none" stroke="#ffffffb3" stroke-width=".45">
+          <rect x="2" y="2" width="64" height="96"/><line x1="2" y1="50" x2="66" y2="50"/><circle cx="34" cy="50" r="8"/><circle cx="34" cy="50" r=".6" fill="#fff"/>
+          <rect x="14" y="2" width="40" height="15"/><rect x="24.5" y="2" width="19" height="5.5"/><path d="M27 17a8 8 0 0 0 14 0"/>
+          <rect x="14" y="83" width="40" height="15"/><rect x="24.5" y="92.5" width="19" height="5.5"/><path d="M27 83a8 8 0 0 1 14 0"/>
+        </svg>
+        <svg id="arr" viewBox="0 0 68 100" aria-hidden="true"></svg>
+        <div id="toks"></div>
+      </div>
+      <div class="actbar" id="act"></div>
+      <div class="bench" id="bench"></div>
+    </div>
+    <div class="side">
+      <div class="box" id="checks"></div>
+      <div class="box">
+        <h3>Match</h3>
+        <div class="form">
+          <label class="f">Adversaire<input data-bind="adv" placeholder="Nom du club adverse" autocomplete="off"></label>
+          <label class="f">Date<input data-bind="date" type="date"></label>
+          <label class="f">Lieu<select data-bind="lieu"><option value="dom">Domicile</option><option value="ext">Extérieur</option></select></label>
+          <label class="f">Compétition<select data-bind="comp"><option value="champ">Championnat</option><option value="coupe">Coupe</option><option value="amical">Amical</option></select></label>
+          <label class="f">Nom affiché sur le terrain<select data-bind="aff"><option value="nom">Nom de famille</option><option value="prenom">Prénom</option></select></label>
+        </div>
+        <label class="f" style="margin-top:10px">Consignes / notes du coach<textarea data-bind="notes" placeholder="Coups de pied arrêtés, consignes particulières…"></textarea></label>
+        <div class="row" style="margin-top:12px">
+          <button class="btn pri" data-save>Enregistrer</button>
+          <button class="btn" id="b-auto">Auto-compléter</button>
+          <button class="btn" id="b-clear">Vider</button>
+          <button class="btn" id="b-new">Nouvelle compo</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn navy" id="b-copy">Copier le texte</button>
+          <button class="btn navy" id="b-pdf" hidden>Télécharger en PDF</button>
+          <button class="btn navy" id="b-png" hidden>Télécharger l'image</button>
+        </div>
+        <div class="dinfo"></div>
+      </div>
+      <div class="box">
+        <h3>Joueurs</h3>
+        <div class="filt" id="filt"></div>
+        <div class="plist" id="plist"></div>
+        <p class="note">Touchez un joueur puis un poste sur le terrain (ou l'inverse). Faites glisser un rond pour le placer où vous voulez ; lâché sur un autre rond, il échange les deux joueurs. Choisissez « Course » ou « Passe » pour tracer des flèches.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-cpa" hidden>
+  <div class="ro"></div>
+  <div class="sys" id="cpa-k" role="group" aria-label="Schéma"></div>
+  <div class="cpawork">
+    <div>
+      <div class="ptools"><div class="seg" id="cpa-view" role="group" aria-label="Vue"><button data-z="1">Zoom surface</button><button data-z="0">Demi-terrain</button></div><div class="seg" id="cpa-tool" role="group" aria-label="Outil"><button data-t="move">Joueurs</button><button data-t="run">Course</button><button data-t="ball">Trajectoire du ballon</button></div></div>
+      <div class="half" id="half">
+        <svg viewBox="-2 -3 72 57" aria-hidden="true" fill="none" stroke="#ffffffcc" stroke-width=".3">
+          <rect x="0" y="0" width="68" height="52.5"/><rect x="13.84" y="0" width="40.32" height="16.5"/><rect x="24.84" y="0" width="18.32" height="5.5"/>
+          <rect x="30.34" y="-2" width="7.32" height="2" fill="#ffffff40"/><circle cx="34" cy="11" r=".3" fill="#fff"/>
+          <path d="M26.69 16.5A9.15 9.15 0 0 0 41.31 16.5"/><path d="M24.85 52.5A9.15 9.15 0 0 1 43.15 52.5"/><path d="M1 0A1 1 0 0 1 0 1"/><path d="M67 0A1 1 0 0 0 68 1"/>
+        </svg>
+        <svg id="harr" viewBox="-2 -3 72 57" aria-hidden="true"></svg>
+        <div id="htoks"></div>
+      </div>
+      <div class="cover" id="hcover" hidden></div>
+      <div class="actbar" id="hact"></div>
+    </div>
+    <div class="side">
+      <div class="box">
+        <h3 id="cpa-title" style="font-size:21px">Coups de pied arrêtés</h3>
+        <label class="f">Consignes pour ce schéma<textarea id="cpa-note" placeholder="Appel du tireur, signe, rôle de chacun…"></textarea></label>
+        <div class="row" style="margin-top:12px"><button class="btn pri" data-save>Enregistrer</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn navy" id="cpa-pdf-o" hidden>PDF corners offensifs</button><button class="btn navy" id="cpa-pdf-d" hidden>PDF corners défensifs</button><button class="btn navy" id="cpa-pdf" hidden>PDF tous les schémas</button></div>
+        <div class="dinfo"></div>
+      </div>
+      <div class="box"><h3>Bibliothèque de variantes</h3><div id="lib-body"></div></div>
+      <div class="box"><h3>Joueurs du schéma</h3><div id="cpa-list"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-compos" hidden>
+  <div class="row" style="margin-bottom:12px;align-items:end"><label class="f">Saison<select class="szsel"></select></label></div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="view" id="v-bilan" hidden>
+  <div class="row" style="margin-bottom:12px;align-items:end"><label class="f">Saison<select class="szsel"></select></label><span class="note" style="align-self:center">Championnat uniquement : les matchs de coupe et les amicaux ne comptent pas.</span></div>
+  <div class="kpi" id="bl-kpi"></div>
+  <div id="bl-form" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+  <div id="bl-split" class="box" style="display:grid;gap:4px;font-size:15px;margin-bottom:16px"></div>
+  <div class="row" style="margin-bottom:12px"><button class="btn navy" id="bl-pdf" hidden>Bilan en PDF</button><button class="btn navy" id="bl-xls" hidden>Bilan en Excel</button>
+    <span class="note" style="align-self:center"><span class="pastille" style="background:#1f9d4c">V</span> victoire · <span class="pastille" style="background:#2f6fd6">N</span> nul · <span class="pastille" style="background:#d4a400">D</span> défaite · touchez un match pour ouvrir son après-match</span></div>
+  <div id="bl-list" class="plist"></div>
+  <p class="note">Championnat · 3 points la victoire, 1 point le nul. Les scores viennent de l'onglet Après-match.</p>
+</section>
+
+<section class="view" id="v-apres" hidden>
+  <div class="ro"></div>
+  <div class="box" style="margin-bottom:16px">
+    <div class="form">
+      <label class="f" style="grid-column:span 2">Match<select id="am-sel"></select></label>
+      <label class="f"><span id="am-s1l">Buts</span><input id="am-s1" type="number" min="0" inputmode="numeric"></label>
+      <label class="f">Buts adversaire<input id="am-s2" type="number" min="0" inputmode="numeric"></label>
+    </div>
+    <div id="am-info"></div>
+  </div>
+  <div id="am-body"></div>
+</section>
+
+<section class="view" id="v-saison" hidden>
+  <div class="ro"></div>
+  <div class="kpi" id="sz-kpi"></div>
+  <div class="row" style="margin-bottom:12px;align-items:end">
+    <label class="f">Saison<select class="szsel"></select></label>
+    <label class="f">Compétition<select id="sz-comp"></select></label>
+    <label class="f">Trier par<select id="sz-sort"><option value="min">Minutes jouées</option><option value="tit">Titularisations</option><option value="feuille">Matchs sur la feuille</option><option value="j">Cartons jaunes</option><option value="num">Numéro</option></select></label>
+    <button class="btn navy" id="sz-xls" hidden>Exporter en Excel</button>
+  </div>
+  <div class="scroll"><table id="sz-tab"></table></div>
+  <p class="note">Seuls les matchs de la saison et de la compétition choisies, dont le bilan après-match est saisi, sont comptés. Les anciens joueurs (statut « Parti du club ») n'apparaissent que s'ils ont joué cette saison. « Remplaçant entré » : au moins une minute jouée.</p>
+  <div class="box" style="margin-top:20px">
+    <h3 style="margin:0 0 8px;font-size:19px">Discipline</h3>
+    <p class="note" style="margin-top:0">Saisissez chaque suspension prononcée. Les matchs purgés se comptent automatiquement : chaque match officiel (championnat ou coupe) enregistré après la date de l'incident en retire un. Une suspension pour cumul remet le compteur de jaunes à zéro.</p>
+    <div id="dc-body"></div>
+  </div>
+  <div class="box" style="margin-top:20px">
+    <h3 style="margin:0 0 8px;font-size:19px">Réglages</h3>
+    <div class="form">
+      <label class="f">Remplaçants maximum sur la feuille<input id="cf-banc" type="number" min="0" max="12" inputmode="numeric"></label>
+      <label class="f">Taille du groupe convoqué<input id="cf-grp" type="number" min="11" max="30" inputmode="numeric"></label>
+      <label class="f">Seuil d'alerte cartons jaunes<input id="cf-j" type="number" min="1" max="10" inputmode="numeric"></label>
+    </div>
+    <p class="note">À ajuster selon le règlement des championnats nationaux de la saison en cours.</p>
+  </div>
+  <div class="box" style="margin-top:20px">
+    <h3 style="margin:0 0 8px;font-size:19px">Sauvegarde et saisons</h3>
+    <p class="note" style="margin-top:0">La sauvegarde contient tout : effectif, matchs et après-match de toutes les saisons. Téléchargez-en une régulièrement (par exemple chaque mois) et gardez le fichier sur votre ordinateur.</p>
+    <div class="row"><button class="btn navy" id="bk-save" hidden>Télécharger une sauvegarde complète</button><label class="btn">Restaurer une sauvegarde<input type="file" id="bk-file" accept=".json,application/json" hidden></label></div>
+    <p class="note" id="bk-last"></p>
+    <div id="bk-info"></div>
+    <p class="note">Nouvelle saison : rien à faire. Chaque match est rangé dans sa saison selon sa date (changement au 1er juillet) ; les saisons passées restent consultables avec le sélecteur « Saison ». Un joueur qui quitte le club : mettez son statut sur « Parti du club » dans l'Effectif plutôt que de le supprimer, ses statistiques sont ainsi conservées.</p>
+  </div>
+</section>
+
+<section class="view" id="v-effectif" hidden>
+  <div class="ro"></div>
+  <div class="kpi" id="kpi"></div>
+  <div class="box" style="margin-bottom:16px">
+    <h3 style="margin:0 0 8px;font-size:19px">Ajouter un joueur</h3>
+    <form class="form" id="addf">
+      <label class="f">N°<input id="a-num" inputmode="numeric"></label>
+      <label class="f">Nom<input id="a-nom" required></label>
+      <label class="f">Prénom<input id="a-pre"></label>
+      <label class="f">Poste<select id="a-pos"></select></label>
+      <button class="btn pri" style="align-self:end">Ajouter</button>
+    </form>
+  </div>
+  <table class="stack"><thead><tr><th>N°</th><th>Nom</th><th>Prénom</th><th>Poste</th><th>Postes précis</th><th>Pied</th><th>Statut</th><th></th></tr></thead><tbody id="etab"></tbody></table>
+  <p class="note">Postes précis : G, DD, DC, DG, PD, PG, MDC, MC, MD, MG, MOC, AD, AG, BU, SA (séparés par des virgules). L'auto-complétion s'en sert en priorité.</p>
+</section>
+
+<section class="view" id="v-club" hidden>
+  <div class="clubgrid">
+    <div class="box">
+      <h3 style="margin:0 0 8px;font-size:21px">Identité du club</h3>
+      <p class="note" id="k-ro" hidden>Seul l'administrateur du club peut modifier ces informations.</p>
+      <div class="form">
+        <label class="f">Nom complet<input id="k-nom" maxlength="120" placeholder="Football Club de …"></label>
+        <label class="f">Nom court (en-têtes, PDF)<input id="k-court" maxlength="20" placeholder="FCX"></label>
+        <label class="f">Championnat<input id="k-champ" maxlength="60" placeholder="Régional 1"></label>
+        <label class="f">Équipe convoquée (bouton)<input id="k-equipe" maxlength="12" placeholder="A"></label>
+        <label class="f">Équipe réserve (bouton)<input id="k-reserve" maxlength="12" placeholder="B"></label>
+        <label class="f">Mention pour la réserve<input id="k-mention" maxlength="60" placeholder="ex. voir avec l'entraîneur de la B"></label>
+        <label class="f">Adresse (pied des PDF)<input id="k-adresse" maxlength="120"></label>
+        <label class="f">Couleur principale (foncée)<input id="k-c1" type="color"></label>
+        <label class="f">Couleur d'accent<input id="k-c2" type="color"></label>
+      </div>
+      <div class="logoprev"><img id="k-logo-prev" alt="Aperçu du logo"><label class="btn sm">Choisir un logo (PNG ou JPG)<input id="k-logo" type="file" accept="image/png,image/jpeg" hidden></label><button class="btn sm" id="k-logo-del">Retirer</button></div>
+      <div class="row"><button class="btn pri" id="k-save">Enregistrer l'identité</button></div>
+    </div>
+    <div id="club-membres"></div>
+  </div>
+</section>
+
+<section class="view" id="v-plateforme" hidden>
+  <div id="plat"></div>
+</section>
+<div id="toast" role="status"></div>
+</div>
+<footer class="note" style="text-align:center;padding:16px">Les données restent dans ce navigateur : rien n'est envoyé en ligne.</footer>
+</body>
+</html>
