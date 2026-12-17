@@ -13,6 +13,14 @@ puis l'ajouter à l'écran d'accueil (menu Partager de Safari sur iPhone, menu �
 bouton de l'équipe convoquée (« R2 »), bouton de l'équipe inférieure (« D1 ») et mention éventuelle
 (« voir avec Rachid »). Puis saisir l'effectif dans l'onglet **Effectif**.
 
+### Numéros des joueurs
+
+Par défaut, les numéros sont **attribués à chaque match**, de 1 à 14, comme sur la feuille de match des équipes B et suivantes :
+les titulaires reçoivent 1 à 11 selon leur poste (1 gardien, 2 latéral droit, 3 latéral gauche, 4 et 5 axiaux,
+6 milieu défensif, 7 ailier droit, 8 milieu, 9 avant-centre, 10 meneur, 11 ailier gauche), les remplaçants 12 à 14.
+Chaque numéro peut être changé à la main sous le banc, dans l'onglet **Composition**.
+Pour des numéros fixes pour toute la saison, changer le réglage « Numéros des joueurs » dans l'onglet **Club**.
+
 ## Où sont les données ?
 
 Les données de l'équipe (joueurs, compositions, matchs) ne sont **jamais** envoyées sur ce site ni dans ce dépôt :

@@ -9,6 +9,7 @@ window.APP_CONFIG = {
   club: {
     "nom": "Sainte-Geneviève FC",
     "court": "SGFC",
+    "numeros": "match",
     "adresse": "Parc des Sports, rue Léo Lagrange, 91700 Sainte-Geneviève-des-Bois",
     "c1": "#0E2347",
     "c2": "#D3122B",
